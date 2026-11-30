@@ -1,6 +1,7 @@
 import styles from "./ReviewsList.module.css";
 import SectionReveal from "./SectionReveal";
-import { GoogleLogo, StarRating } from "./TestimonialsTrack";
+import { StarRating } from "./TestimonialsTrack";
+import ReviewsGrid from "./ReviewsGrid";
 import { GOOGLE_REVIEWS_URL, getGoogleReviews } from "@/lib/reviews";
 
 /**
@@ -22,7 +23,7 @@ export default async function ReviewsList() {
               <div className={styles.scoreMeta}>
                 <StarRating rating={Math.round(rating)} />
                 <span className={styles.scoreText}>
-                  Rated {rating.toFixed(1)} out of 5 from {total} Google reviews
+                  Rated {rating.toFixed(1)} out of 5.0 from {total} Google reviews
                 </span>
               </div>
             </div>
@@ -37,21 +38,7 @@ export default async function ReviewsList() {
           </div>
         )}
 
-        <ul className={styles.grid}>
-          {reviews.map((r, i) => (
-            <li key={`${r.author}-${i}`} className={styles.card} data-reveal-block>
-              <StarRating rating={r.rating} />
-              <p className={styles.text}>{r.text}</p>
-              <div className={styles.author}>
-                <GoogleLogo />
-                <span className={styles.authorMeta}>
-                  <span className={styles.authorName}>{r.author}</span>
-                  <span className={styles.authorDate}>{r.date}</span>
-                </span>
-              </div>
-            </li>
-          ))}
-        </ul>
+        <ReviewsGrid reviews={reviews} />
       </div>
 
       <SectionReveal />

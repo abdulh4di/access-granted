@@ -72,16 +72,14 @@ function AuthorLine({ testimonial }: { testimonial: Testimonial }) {
   );
 }
 
-export default function TestimonialsTrack({
-  testimonials,
-}: {
-  testimonials: Testimonial[];
-}) {
-  const [selected, setSelected] = useState<Testimonial | null>(null);
+/**
+ * Tracks which clamped review texts actually overflow, so a "Read more" shows
+ * only where text is cut off. Attach `setRef(i)` to each text element.
+ */
+export function useTruncation() {
   const [truncated, setTruncated] = useState<boolean[]>([]);
   const textRefs = useRef<(HTMLParagraphElement | null)[]>([]);
 
-  // A card needs a "Read more" only when its text is actually clamped.
   const measure = useCallback(() => {
     setTruncated(
       textRefs.current.map(
@@ -98,11 +96,26 @@ export default function TestimonialsTrack({
     return () => window.removeEventListener("resize", measure);
   }, [measure]);
 
-  // Close the modal on Escape and lock body scroll while it is open.
+  const setRef = (i: number) => (el: HTMLParagraphElement | null) => {
+    textRefs.current[i] = el;
+  };
+
+  return { truncated, setRef };
+}
+
+/** Full-review popup. Closes on Escape, overlay click or the × button. */
+export function ReviewModal({
+  review,
+  onClose,
+}: {
+  review: Testimonial | null;
+  onClose: () => void;
+}) {
+  // Close on Escape and lock body scroll while open.
   useEffect(() => {
-    if (!selected) return;
+    if (!review) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setSelected(null);
+      if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", onKey);
     const prevOverflow = document.body.style.overflow;
@@ -111,7 +124,44 @@ export default function TestimonialsTrack({
       window.removeEventListener("keydown", onKey);
       document.body.style.overflow = prevOverflow;
     };
-  }, [selected]);
+  }, [review, onClose]);
+
+  if (!review) return null;
+
+  return (
+    <div
+      className={styles.modalOverlay}
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Review from ${review.author}`}
+      onClick={onClose}
+    >
+      <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
+        <button
+          type="button"
+          className={styles.modalClose}
+          onClick={onClose}
+          aria-label="Close review"
+          autoFocus
+        >
+          &times;
+        </button>
+        <StarRating rating={review.rating} />
+        <p className={styles.modalText}>{review.text}</p>
+        <AuthorLine testimonial={review} />
+      </div>
+    </div>
+  );
+}
+
+export default function TestimonialsTrack({
+  testimonials,
+}: {
+  testimonials: Testimonial[];
+}) {
+  const [selected, setSelected] = useState<Testimonial | null>(null);
+  const { truncated, setRef } = useTruncation();
+  const close = useCallback(() => setSelected(null), []);
 
   const cards = [...testimonials, ...testimonials];
 
@@ -125,12 +175,7 @@ export default function TestimonialsTrack({
             <li key={i} className={styles.card} aria-hidden={isClone}>
               <StarRating rating={t.rating} />
               <div className={styles.textGroup}>
-                <p
-                  className={styles.text}
-                  ref={(el) => {
-                    textRefs.current[i] = el;
-                  }}
-                >
+                <p className={styles.text} ref={setRef(i)}>
                   {t.text}
                 </p>
                 {truncated[i] && (
@@ -151,30 +196,7 @@ export default function TestimonialsTrack({
         })}
       </ul>
 
-      {selected && (
-        <div
-          className={styles.modalOverlay}
-          role="dialog"
-          aria-modal="true"
-          aria-label={`Review from ${selected.author}`}
-          onClick={() => setSelected(null)}
-        >
-          <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
-            <button
-              type="button"
-              className={styles.modalClose}
-              onClick={() => setSelected(null)}
-              aria-label="Close review"
-              autoFocus
-            >
-              &times;
-            </button>
-            <StarRating rating={selected.rating} />
-            <p className={styles.modalText}>{selected.text}</p>
-            <AuthorLine testimonial={selected} />
-          </div>
-        </div>
-      )}
+      <ReviewModal review={selected} onClose={close} />
     </>
   );
 }

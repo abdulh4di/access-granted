@@ -1,6 +1,7 @@
+import Link from "next/link";
 import styles from "./Testimonials.module.css";
 import TestimonialsTrack from "./TestimonialsTrack";
-import { GOOGLE_REVIEWS_URL, getGoogleReviews } from "@/lib/reviews";
+import { getGoogleReviews } from "@/lib/reviews";
 import TestimonialsReveal from "./TestimonialsReveal";
 
 const MAX_REVIEWS = 8; // show the 8 most recent
@@ -22,15 +23,13 @@ export default async function Testimonials() {
               What Our <br className={styles.mobileBr} />Customers Say
             </h2>
           </div>
-          <a
-            href={GOOGLE_REVIEWS_URL}
-            target="_blank"
-            rel="noopener noreferrer"
+          <Link
+            href="/reviews"
             className={`btn btn-primary ${styles.reviewsBtn}`}
             data-tst-btn
           >
-            View All Google Reviews
-          </a>
+            View All Reviews
+          </Link>
         </div>
 
         <TestimonialsTrack testimonials={testimonials} />

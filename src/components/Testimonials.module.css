@@ -73,6 +73,30 @@
   }
 }
 
+/* Tablet/mobile: no auto-scroll. The cards become a swipeable row instead,
+   and the duplicate set (only there for the desktop loop) is hidden. */
+@media (max-width: 991px) {
+  .track {
+    animation: none;
+    width: auto;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .track > .card {
+    scroll-snap-align: start;
+  }
+
+  .track > .card[aria-hidden="true"] {
+    display: none;
+  }
+}
+
 .card {
   display: flex;
   flex-direction: column;

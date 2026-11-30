@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { gsap } from "gsap";
 import { usePageCurtained } from "./PageLoader";
+import { prefersReducedMotion } from "./revealCore";
 import styles from "./Navbar.module.css";
 
 // Layout effect before paint on the client (falls back to useEffect on the
@@ -58,10 +59,9 @@ export default function Navbar() {
     const root = navRef.current;
     if (!root) return;
 
-    const prefersReduced = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-    if (prefersReduced) return; // leave everything in its default visible state
+    // Leave everything in its default visible state under reduced motion or on
+    // tablet/mobile, where decorative animations are switched off.
+    if (prefersReducedMotion()) return;
 
     const staggerEls = root.querySelectorAll<HTMLElement>("[data-stagger]");
     const logo = root.querySelector<HTMLElement>("[data-nav-logo]");

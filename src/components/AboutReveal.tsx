@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
-import { revealHeading, revealTrigger } from "./revealCore";
+import { revealHeading, revealTrigger, prefersReducedMotion } from "./revealCore";
 import { usePageReady } from "./PageLoader";
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
@@ -48,10 +48,8 @@ export default function AboutReveal() {
     const statsRoot = section.querySelector<HTMLElement>("[data-stats]");
     if (!heading) return;
 
-    const prefersReduced = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-    if (prefersReduced) return;
+    // No reveal under reduced motion or on tablet/mobile (see revealCore).
+    if (prefersReducedMotion()) return;
 
     const build = (cfg: BuildCfg) => {
       // Eyebrow leads in

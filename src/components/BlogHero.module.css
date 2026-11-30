@@ -116,7 +116,7 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce), (max-width: 991px) {
   .logoTrack {
     animation: none;
   }

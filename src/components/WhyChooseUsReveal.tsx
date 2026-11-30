@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
-import { countUp, revealHeading, revealTrigger } from "./revealCore";
+import { countUp, revealHeading, revealTrigger, prefersReducedMotion } from "./revealCore";
 import { usePageReady } from "./PageLoader";
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
@@ -46,10 +46,8 @@ export default function WhyChooseUsReveal() {
     const rows = section.querySelectorAll<HTMLElement>("[data-why-row]");
     const tags = section.querySelectorAll<HTMLElement>("[data-why-tag]");
 
-    const prefersReduced = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-    if (prefersReduced) return;
+    // No reveal under reduced motion or on tablet/mobile (see revealCore).
+    if (prefersReducedMotion()) return;
 
     const headTrigger = head ?? section;
 

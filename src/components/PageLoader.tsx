@@ -110,6 +110,8 @@ export default function PageLoader({
     if (exempt) return;
 
     let cancelled = false;
+    // Only reduced motion skips the hold. Tablet/mobile keep it (and the
+    // spinner) on every page even though their reveals are switched off.
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const settled = Promise.all([

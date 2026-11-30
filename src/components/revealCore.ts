@@ -64,8 +64,19 @@ export const MOBILE_STARTS: Starts = {
   block: "clamp(top 73%)",
 };
 
+/** Tablet and mobile: decorative animations are switched off at this width. */
+export const NO_MOTION_QUERY = "(max-width: 991px)";
+
+/**
+ * True when decorative animations should not run: the visitor asked for
+ * reduced motion, or the screen is tablet/mobile size. Everything is left in
+ * its normal visible state. (The homepage hero keeps its own animation.)
+ */
 export function prefersReducedMotion() {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  return (
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+    window.matchMedia(NO_MOTION_QUERY).matches
+  );
 }
 
 /**

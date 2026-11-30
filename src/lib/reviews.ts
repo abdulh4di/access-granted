@@ -1,14 +1,13 @@
 import { unstable_cache } from "next/cache";
+import fallback from "./reviews-fallback.json";
 
 // Live Google reviews, shared by the homepage marquee and the /reviews page.
-// Primary source: the Google Business Profile API (every review, newest first,
-// straight from Google). Fallback: Featurable, used when the GBP env vars are
-// missing (local dev, previews) or Google errors, so the section never empties.
-// Both are cached for 6h, so new reviews appear automatically.
+// Source: the Google Business Profile API (every review, newest first, straight
+// from Google), cached for 6h so new reviews appear automatically.
+// Fallback: reviews-fallback.json, a hardcoded snapshot of the latest reviews,
+// used when the GBP env vars are missing (local dev, previews) or Google
+// errors, so the section never empties. Refresh it now and then from the API.
 const REVALIDATE = 21600;
-
-const FEATURABLE_URL =
-  "https://api.featurable.com/v2/widgets/d6340c66-76da-4a4a-bcdc-15203baebac3";
 
 export const GOOGLE_REVIEWS_URL =
   "https://www.google.com/maps?cid=7525167148975767354";
@@ -159,38 +158,13 @@ async function fetchFromGoogle(): Promise<RawReviews | null> {
   };
 }
 
-/* ---------------- Featurable (fallback) ---------------- */
-
-interface FeaturableReview {
-  author: { name: string };
-  text: string;
-  rating: { value: number };
-  publishedAt: string;
-}
-
-async function fetchFromFeaturable(): Promise<RawReviews> {
-  const res = await fetch(FEATURABLE_URL, { cache: "no-store" });
-  if (!res.ok) return { reviews: [] };
-  const data = await res.json();
-  const raw: FeaturableReview[] = data?.widget?.reviews ?? [];
-  const summary = data?.widget?.gbpLocationSummary;
-
-  return {
-    reviews: raw
-      .filter((r) => r?.text)
-      .map((r) => ({
-        text: clean(r.text),
-        author: r.author?.name ?? "Anonymous",
-        publishedAt: r.publishedAt,
-        rating: r.rating.value,
-      })),
-    rating: typeof summary?.rating === "number" ? summary.rating : undefined,
-    total:
-      typeof summary?.reviewsCount === "number" ? summary.reviewsCount : undefined,
-  };
-}
-
 /* ---------------- Public API ---------------- */
+
+const FALLBACK: RawReviews = {
+  reviews: fallback.reviews,
+  rating: fallback.rating,
+  total: fallback.total,
+};
 
 const loadReviews = unstable_cache(
   async (): Promise<RawReviews> => {
@@ -200,13 +174,10 @@ const loadReviews = unstable_cache(
     } catch (err) {
       console.error("[reviews] Google reviews error", err);
     }
-    try {
-      return await fetchFromFeaturable();
-    } catch {
-      return { reviews: [] };
-    }
+    console.warn("[reviews] Using the hardcoded fallback reviews");
+    return FALLBACK;
   },
-  ["google-reviews-v2"],
+  ["google-reviews-v3"],
   { revalidate: REVALIDATE },
 );
 

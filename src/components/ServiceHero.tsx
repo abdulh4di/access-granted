@@ -47,7 +47,9 @@ export default function ServiceHero({
 }: ServiceHeroProps) {
   const TRUST = trust;
   return (
-    <section className={styles.hero}>
+    // Without the trust cards the hero is only text, which sat flat on the page
+    // background; it becomes a blue banner panel instead.
+    <section className={`${styles.hero} ${showTrust ? "" : styles.banner}`}>
       <div className={`container ${styles.inner}`}>
         <div className={styles.intro}>
           <span className="eyebrow">{eyebrow}</span>
@@ -60,7 +62,7 @@ export default function ServiceHero({
                 href="https://wa.me/447777474195"
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`btn btn-primary ${styles.cta}`}
+                className={`btn ${showTrust ? "btn-primary" : "btn-light"} ${styles.cta}`}
               >
                 Get In Touch
                 <svg

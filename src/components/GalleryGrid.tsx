@@ -41,7 +41,13 @@ interface GalleryGridProps {
 export default function GalleryGrid({
   eyebrow = "Our Work",
   heading = (
-    <>See Our Recent Car &amp; Home Locksmith Work Across Newcastle</>
+    <>
+      See Our Recent{" "}
+      <br className={styles.lineBreak} />
+      Car &amp; Home Locksmith{" "}
+      <br className={styles.lineBreak} />
+      Work Across Newcastle
+    </>
   ),
   subhead = (
     <>

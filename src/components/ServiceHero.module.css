@@ -76,6 +76,33 @@
   height: 1.25em;
 }
 
+/* Banner: text-only heroes (gallery, contact, reviews, terms) sit in a blue
+   panel so they stand out from the page instead of blending into it */
+.banner .inner {
+  padding-top: 0.75em;
+  padding-bottom: 3.25em;
+}
+
+.banner .intro {
+  padding: 3em;
+  color: var(--color-white);
+  background-color: var(--color-blue);
+  border-radius: var(--radius-lg);
+}
+
+.banner .heading {
+  color: var(--color-white);
+}
+
+.banner .desc {
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.banner .desc a,
+.banner .desc a:hover {
+  color: var(--color-white);
+}
+
 /* Trust cards */
 .cards {
   display: grid;
@@ -186,5 +213,11 @@
   .cardContent {
     height: 10.5em;
     padding: 1.25em 1.375em;
+  }
+}
+
+@media (max-width: 767px) {
+  .banner .intro {
+    padding: 2em 1.5em;
   }
 }

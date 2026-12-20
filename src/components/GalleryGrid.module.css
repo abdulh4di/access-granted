@@ -7,7 +7,9 @@
   display: flex;
   flex-direction: column;
   gap: 3.25em;
-  padding-top: 4.5em;
+  /* The hero banner above already leaves 3.25em, the same gap as between
+     this intro panel and the photos below */
+  padding-top: 0;
   padding-bottom: 4.5em;
 }
 
@@ -16,6 +18,11 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 1em;
+  /* Silver panel (the grey of the service-page trust cards) so the section
+     intro stands out from the page */
+  padding: 3em;
+  background-color: #bbb8b7;
+  border-radius: var(--radius-lg);
 }
 
 .heading {
@@ -32,7 +39,7 @@
   font-size: 1em;
   line-height: 1.5;
   letter-spacing: -0.128px;
-  color: var(--color-text-secondary);
+  color: #2f2f2f; /* the usual grey is too faint on silver */
   max-width: 31em;
 }
 
@@ -266,6 +273,10 @@
 }
 
 @media (max-width: 767px) {
+  .head {
+    padding: 2em 1.5em;
+  }
+
   .heading {
     font-size: 2.75em;
   }
@@ -274,6 +285,11 @@
 @media (max-width: 479px) {
   .heading {
     font-size: 2.5em;
+  }
+
+  /* Phones: the three set lines are too long, so let the heading wrap freely */
+  .lineBreak {
+    display: none;
   }
 
   .grid {

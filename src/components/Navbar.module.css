@@ -83,6 +83,15 @@
   opacity: 1;
 }
 
+/* The page you're on. .dropdownToggle.active beats the toggle's own
+   transparent background, so "Services" lights up on service pages too. */
+.active,
+.dropdownToggle.active {
+  background-color: #8ecaf0;
+  border-radius: var(--radius-pill);
+  opacity: 1;
+}
+
 .chevron {
   width: 1.25em;
   height: 1.25em;
@@ -192,6 +201,12 @@
   transform: translateY(calc(-0.3em - 2px)) rotate(-45deg);
 }
 
+.dropdownActive,
+.dropdownActive:hover {
+  opacity: 1;
+  background-color: #8ecaf0;
+}
+
 /* Tablet & below — collapse to burger menu */
 @media (max-width: 991px) {
   /* Only the inner card should read as sticky — make the surrounding
@@ -276,5 +291,15 @@
 
   .dropdownLink:hover {
     background-color: var(--color-bg-gray);
+  }
+
+  .active {
+    padding-inline: 0.75em;
+    border-radius: 0.625em;
+  }
+
+  .dropdownActive {
+    padding-inline: 0.75em;
+    border-radius: 0.625em;
   }
 }

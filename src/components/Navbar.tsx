@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { gsap } from "gsap";
 import { usePageCurtained } from "./PageLoader";
 import { prefersReducedMotion } from "./revealCore";
@@ -44,6 +45,12 @@ export default function Navbar() {
   const servicesRef = useRef<HTMLLIElement>(null);
   const navRef = useRef<HTMLElement>(null);
   const curtained = usePageCurtained();
+  const pathname = usePathname();
+  // The page you're on: Home only on "/", every other link on its own pages
+  // and the pages beneath it.
+  const isActive = (href: string) =>
+    href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+  const inServices = pathname.startsWith("/services/");
 
   // Page-load entrance: the nav pill reveals (fade + rise + scale), then its
   // inner elements stagger in. Ported from the "Plasticity" spec — timings and
@@ -177,7 +184,12 @@ export default function Navbar() {
         <ul className={`${styles.links} ${open ? styles.linksOpen : ""}`}>
           {LINKS.map((l) => (
             <li key={l.label} data-stagger>
-              <Link href={l.href} className={styles.link} onClick={closeAll}>
+              <Link
+                href={l.href}
+                className={`${styles.link} ${isActive(l.href) ? styles.active : ""}`}
+                aria-current={isActive(l.href) ? "page" : undefined}
+                onClick={closeAll}
+              >
                 {l.label}
               </Link>
             </li>
@@ -186,7 +198,7 @@ export default function Navbar() {
           <li className={styles.hasDropdown} ref={servicesRef} data-stagger>
             <button
               type="button"
-              className={`${styles.link} ${styles.dropdownToggle}`}
+              className={`${styles.link} ${styles.dropdownToggle} ${inServices ? styles.active : ""}`}
               aria-expanded={servicesOpen}
               aria-haspopup="true"
               onClick={() => setServicesOpen((v) => !v)}
@@ -207,7 +219,8 @@ export default function Navbar() {
                 <li key={s.label}>
                   <Link
                     href={s.href}
-                    className={styles.dropdownLink}
+                    className={`${styles.dropdownLink} ${isActive(s.href) ? styles.dropdownActive : ""}`}
+                    aria-current={isActive(s.href) ? "page" : undefined}
                     onClick={closeAll}
                   >
                     {s.label}

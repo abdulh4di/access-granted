@@ -84,12 +84,43 @@
 }
 
 /* The page you're on. .dropdownToggle.active beats the toggle's own
-   transparent background, so "Services" lights up on service pages too. */
+   transparent background, so "Services" lights up on service pages too.
+   On desktop the pill itself is .indicator, which slides between links;
+   the active link only sets the size the pill fits. */
 .active,
 .dropdownToggle.active {
-  background-color: #8ecaf0;
-  border-radius: var(--radius-pill);
+  padding: 0.5em 1.125em;
+  border: 1px solid transparent;
+  border-radius: 9999px;
   opacity: 1;
+}
+
+.links {
+  position: relative;
+}
+
+/* Until the script places the sliding pill (first paint of a fresh load),
+   the active link carries the fill itself, so the current page is never
+   shown without a highlight. */
+.links:not([data-pill]) .active {
+  background-color: var(--color-blue-light);
+  border-color: rgba(125, 185, 238, 0.4);
+}
+
+.links > li {
+  position: relative;
+  z-index: 1;
+}
+
+.links > .indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  background-color: var(--color-blue-light);
+  border: 1px solid rgba(125, 185, 238, 0.4);
+  border-radius: 9999px;
+  pointer-events: none;
 }
 
 .chevron {
@@ -204,7 +235,7 @@
 .dropdownActive,
 .dropdownActive:hover {
   opacity: 1;
-  background-color: #8ecaf0;
+  background-color: var(--color-blue-light);
 }
 
 /* Tablet & below — collapse to burger menu */
@@ -293,8 +324,16 @@
     background-color: var(--color-bg-gray);
   }
 
-  .active {
-    padding-inline: 0.75em;
+  /* The stacked menu has no slide: the active link carries the pill. */
+  .links > .indicator {
+    display: none;
+  }
+
+  .active,
+  .dropdownToggle.active {
+    padding: 0.9em 0.75em;
+    background-color: var(--color-blue-light);
+    border-color: rgba(125, 185, 238, 0.4);
     border-radius: 0.625em;
   }
 

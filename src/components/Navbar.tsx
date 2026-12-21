@@ -4,13 +4,12 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { gsap } from "gsap";
-import { usePageCurtained } from "./PageLoader";
 import { prefersReducedMotion } from "./revealCore";
 import styles from "./Navbar.module.css";
 
 // Layout effect before paint on the client (falls back to useEffect on the
-// server to avoid the React warning) so the entrance "from" state is applied
-// without a flash of the settled layout.
+// server to avoid the React warning), so the active-page pill is placed
+// before the first frame.
 const useIsomorphicLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
@@ -38,13 +37,22 @@ const SERVICE_LINKS = [
   },
 ];
 
+// Where the active-page pill sat on the last page. Each page renders its own
+// Navbar, so this lives outside the component: the new page's Navbar reads it
+// and slides the pill from there to its own link.
+// `arrival` keeps the start point for the current page, so a re-run of the
+// effect (React dev mode runs it twice) still slides instead of jumping.
+type PillBox = { left: number; top: number; width: number; height: number };
+let lastPill: { path: string; box: PillBox } | null = null;
+let arrival: { path: string; from: PillBox } | null = null;
+
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const servicesRef = useRef<HTMLLIElement>(null);
-  const navRef = useRef<HTMLElement>(null);
-  const curtained = usePageCurtained();
+  const linksRef = useRef<HTMLUListElement>(null);
+  const indicatorRef = useRef<HTMLLIElement>(null);
   const pathname = usePathname();
   // The page you're on: Home only on "/", every other link on its own pages
   // and the pages beneath it.
@@ -52,60 +60,64 @@ export default function Navbar() {
     href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
   const inServices = pathname.startsWith("/services/");
 
-  // Page-load entrance: the nav pill reveals (fade + rise + scale), then its
-  // inner elements stagger in. Ported from the "Plasticity" spec — timings and
-  // easings preserved; markup restyled to reuse this project's tokens.
-  //
-  // Skipped entirely on a page that shows the loading curtain. The nav sits
-  // above that curtain and is supposed to be there the whole time it's up —
-  // fading in from nothing would be the opposite. Only the homepage, which has
-  // no curtain, still gets the intro.
+  // Active-page pill: measure the active link and place the pill behind it.
+  // Arriving from another page, start where the pill was there and slide over.
   useIsomorphicLayoutEffect(() => {
-    if (curtained) return;
+    const list = linksRef.current;
+    const pill = indicatorRef.current;
+    if (!list || !pill) return;
 
-    const root = navRef.current;
-    if (!root) return;
+    const measure = (): PillBox | null => {
+      const link = list.querySelector<HTMLElement>(`.${styles.active}`);
+      const item = link?.parentElement;
+      if (!link || !item) return null;
+      return {
+        left: item.offsetLeft + link.offsetLeft,
+        top: item.offsetTop + link.offsetTop,
+        width: link.offsetWidth,
+        height: link.offsetHeight,
+      };
+    };
 
-    // Leave everything in its default visible state under reduced motion or on
-    // tablet/mobile, where decorative animations are switched off.
-    if (prefersReducedMotion()) return;
+    const place = () => {
+      const box = measure();
+      gsap.killTweensOf(pill, "left,top,width,height");
+      if (!box) {
+        gsap.set(pill, { autoAlpha: 0 });
+        return;
+      }
+      gsap.set(pill, { autoAlpha: 1, ...box });
+      lastPill = { path: pathname, box };
+      list.dataset.pill = "on";
+    };
 
-    const staggerEls = root.querySelectorAll<HTMLElement>("[data-stagger]");
-    const logo = root.querySelector<HTMLElement>("[data-nav-logo]");
-    const burger = root.querySelector<HTMLElement>("[data-nav-burger]");
+    if (lastPill && lastPill.path !== pathname) {
+      arrival = { path: pathname, from: lastPill.box };
+    }
 
-    const mm = gsap.matchMedia();
+    let slide: gsap.core.Tween | null = null;
+    const box = measure();
+    if (box && arrival?.path === pathname && !prefersReducedMotion()) {
+      gsap.set(pill, { autoAlpha: 1, ...arrival.from });
+      slide = gsap.to(pill, { ...box, duration: 0.6, ease: "power3.inOut" });
+      list.dataset.pill = "on";
+      lastPill = { path: pathname, box };
+    } else {
+      place();
+    }
 
-    // Desktop: full pill entrance — reveal, then stagger logo + links + CTA.
-    mm.add("(min-width: 992px)", () => {
-      gsap.set(root, { opacity: 0, y: 24, scale: 0.96 });
-      gsap.set(staggerEls, { opacity: 0, y: 10 });
-
-      const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
-      tl.to(root, { opacity: 1, y: 0, scale: 1, duration: 0.8 }).to(
-        staggerEls,
-        { opacity: 1, y: 0, duration: 0.55, stagger: 0.06, ease: "power3.out" },
-        0.2
-      );
+    // Web fonts can change link widths after first paint.
+    let live = true;
+    document.fonts?.ready.then(() => {
+      if (live && (!slide || slide.progress() === 1)) place();
     });
-
-    // Mobile/tablet: bar entrance — the links live behind the burger, so only
-    // the visible bar elements (logo + burger) stagger in.
-    mm.add("(max-width: 991px)", () => {
-      const barEls = [logo, burger].filter(Boolean) as HTMLElement[];
-      gsap.set(root, { opacity: 0, y: 24, scale: 0.96 });
-      gsap.set(barEls, { opacity: 0, y: 10 });
-
-      const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
-      tl.to(root, { opacity: 1, y: 0, scale: 1, duration: 0.8 }).to(
-        barEls,
-        { opacity: 1, y: 0, duration: 0.5, stagger: 0.08, ease: "power3.out" },
-        0.2
-      );
-    });
-
-    return () => mm.revert();
-  }, [curtained]);
+    window.addEventListener("resize", place);
+    return () => {
+      live = false;
+      window.removeEventListener("resize", place);
+      gsap.killTweensOf(pill);
+    };
+  }, [pathname]);
 
   useEffect(() => {
     // Hysteresis: condense above 80px, expand below 20px. The wide gap keeps
@@ -145,7 +157,6 @@ export default function Navbar() {
 
   return (
     <nav
-      ref={navRef}
       className={`${styles.nav} ${scrolled ? styles.scrolled : ""}`}
       aria-label="Primary"
     >
@@ -155,8 +166,6 @@ export default function Navbar() {
           className={styles.logo}
           aria-label="Access Granted — home"
           onClick={closeAll}
-          data-stagger
-          data-nav-logo
         >
           <img
             src="/assets/images/ag-logo-northeast.webp"
@@ -170,7 +179,6 @@ export default function Navbar() {
           className={styles.burger}
           aria-expanded={open}
           aria-label="Toggle navigation menu"
-          data-nav-burger
           onClick={() => {
             setOpen((v) => !v);
             setServicesOpen(false);
@@ -181,9 +189,13 @@ export default function Navbar() {
           <span />
         </button>
 
-        <ul className={`${styles.links} ${open ? styles.linksOpen : ""}`}>
+        <ul
+          ref={linksRef}
+          className={`${styles.links} ${open ? styles.linksOpen : ""}`}
+        >
+          <li ref={indicatorRef} className={styles.indicator} aria-hidden="true" />
           {LINKS.map((l) => (
-            <li key={l.label} data-stagger>
+            <li key={l.label}>
               <Link
                 href={l.href}
                 className={`${styles.link} ${isActive(l.href) ? styles.active : ""}`}
@@ -195,7 +207,7 @@ export default function Navbar() {
             </li>
           ))}
 
-          <li className={styles.hasDropdown} ref={servicesRef} data-stagger>
+          <li className={styles.hasDropdown} ref={servicesRef}>
             <button
               type="button"
               className={`${styles.link} ${styles.dropdownToggle} ${inServices ? styles.active : ""}`}
@@ -234,7 +246,6 @@ export default function Navbar() {
         <a
           href="tel:+447777474195"
           className={`btn btn-primary ${styles.cta}`}
-          data-stagger
         >
           Emergency Call Out
         </a>

@@ -138,6 +138,11 @@
     font-size: 2.75em;
   }
 
+  /* Narrow screens wrap the heading naturally instead of forcing 2 rows. */
+  .lineBreak {
+    display: none;
+  }
+
   .column {
     flex-basis: 65%; /* ~1.5 columns — one full plus half of the next */
   }

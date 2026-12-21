@@ -44,7 +44,9 @@ export default function Areas() {
             Areas Covered
           </span>
           <h2 className={styles.headline} data-areas-heading>
-            Locksmith Covering Newcastle &amp; the North East
+            Locksmith Covering{" "}
+            <br className={styles.lineBreak} />
+            Newcastle &amp; the North East
           </h2>
           <p className={styles.subhead} data-areas-sub>
             Providing trusted locksmith, vehicle coding, diagnostics and residential

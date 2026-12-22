@@ -100,7 +100,7 @@ export function serviceJsonLd(path: string, name: string, description: string) {
   };
 }
 
-/** A course sold in the Store. */
+/** A course sold on the site. */
 export function courseJsonLd(course: Course, name: string, description: string) {
   return {
     "@context": "https://schema.org",

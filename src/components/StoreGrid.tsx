@@ -2,7 +2,7 @@ import Link from "next/link";
 import styles from "./StoreGrid.module.css";
 import { COURSES, courseBuyUrl, coursePath } from "@/lib/courses";
 
-/** Every course in the Store, as product cards with a Buy now button. */
+/** Every course on the Courses page, as product cards with a Buy now button. */
 export default function StoreGrid() {
   return (
     <section className={styles.store}>

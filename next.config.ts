@@ -18,11 +18,16 @@ const nextConfig: NextConfig = {
       ["gallery-mercedes-eis-programming.webp", "mercedes-eis-programming/media/value.webp"],
       ["gallery-lock-picking.webp", "lock-picking/media/value.webp"],
     ];
-    return movedGalleryImages.map(([from, to]) => ({
-      source: `/assets/images/${from}`,
-      destination: `/assets/images/gallery/${to}`,
-      permanent: true,
-    }));
+    return [
+      ...movedGalleryImages.map(([from, to]) => ({
+        source: `/assets/images/${from}`,
+        destination: `/assets/images/gallery/${to}`,
+        permanent: true,
+      })),
+      // The Store was renamed Courses; keep the old addresses working.
+      { source: "/store", destination: "/courses", permanent: true },
+      { source: "/store/:slug", destination: "/courses/:slug", permanent: true },
+    ];
   },
   async headers() {
     return [

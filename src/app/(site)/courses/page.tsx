@@ -11,12 +11,12 @@ const DESCRIPTION =
   "Auto locksmith training courses from Access Granted Northeast, a working mobile locksmith in Newcastle & the North East. See the courses and book online.";
 
 export const metadata: Metadata = {
-  title: "Store: Locksmith Training Courses | Access Granted",
+  title: "Locksmith Training Courses | Access Granted",
   description: DESCRIPTION,
-  alternates: { canonical: "/store" },
+  alternates: { canonical: "/courses" },
   openGraph: {
     type: "website",
-    url: "/store",
+    url: "/courses",
     siteName: "Access Granted Northeast",
     images: [OG_IMAGE],
     title: "Locksmith Training Courses",
@@ -24,15 +24,15 @@ export const metadata: Metadata = {
   },
 };
 
-export default function StorePage() {
+export default function CoursesPage() {
   return (
     <>
       <span id="top" />
-      <JsonLd data={breadcrumbJsonLd("/store", "Store")} />
+      <JsonLd data={breadcrumbJsonLd("/courses", "Courses")} />
       <Navbar />
       <header>
         <ServiceHero
-          eyebrow="Store"
+          eyebrow="Courses"
           title={
             <>
               Locksmith

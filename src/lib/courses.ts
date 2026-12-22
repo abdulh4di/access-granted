@@ -1,14 +1,14 @@
 /**
- * Courses sold in the Store. Add a course here and give it a page at
- * src/app/(site)/store/<slug>/page.tsx; the Store page and the sitemap pick
+ * Courses sold on the site. Add a course here and give it a page at
+ * src/app/(site)/courses/<slug>/page.tsx; the Courses page and the sitemap pick
  * it up from this list.
  */
 export type Course = {
   slug: string;
   title: string;
-  /** shown on the Store card */
+  /** shown on the Courses page card */
   summary: string;
-  /** Store card photo, under /public */
+  /** Courses page card photo, under /public */
   image: string;
   imageAlt: string;
   /** whole pounds */
@@ -39,7 +39,7 @@ export const COURSES: Course[] = [
   },
 ];
 
-export const coursePath = (c: Course) => `/store/${c.slug}`;
+export const coursePath = (c: Course) => `/courses/${c.slug}`;
 
 export function getCourse(slug: string): Course {
   const course = COURSES.find((c) => c.slug === slug);

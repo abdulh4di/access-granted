@@ -20,7 +20,7 @@ export default async function Testimonials() {
               Testimonials
             </span>
             <h2 className={styles.heading} data-tst-heading>
-              What Our <br className={styles.mobileBr} />Customers Say
+              What Our Customers Say
             </h2>
           </div>
           <Link

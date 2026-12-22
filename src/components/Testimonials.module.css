@@ -36,11 +36,6 @@
   max-width: 33.625em;
 }
 
-/* Line break after "What Our" only on the smallest screens */
-.mobileBr {
-  display: none;
-}
-
 .reviewsBtn {
   height: 3.5em;
   flex-shrink: 0;
@@ -274,7 +269,9 @@
     width: 17em;
   }
 
-  .mobileBr {
-    display: inline;
+  /* Wrap after "What Our" on the smallest screens. A <br> can't do this:
+     the line-split reveal turns any <br> into a line break at every size. */
+  .heading {
+    max-width: 6.5em;
   }
 }

@@ -219,6 +219,8 @@ export interface RevealTargets {
     el: HTMLElement | NodeListOf<HTMLElement> | HTMLElement[];
     trigger: Element;
     stagger?: number;
+    /** Seconds to wait once triggered, e.g. to follow the heading in. */
+    delay?: number;
     /**
      * "group" scales the whole set as one object rather than each member about
      * its own centre — for a row of cards that should arrive as a single unit.
@@ -269,7 +271,7 @@ export function buildReveal(t: RevealTargets, starts: Starts) {
     });
   }
 
-  t.blocks?.forEach(({ el, trigger, stagger, origin }) => {
+  t.blocks?.forEach(({ el, trigger, stagger, delay, origin }) => {
     const els =
       el instanceof HTMLElement ? [el] : (Array.from(el) as HTMLElement[]);
 
@@ -280,6 +282,7 @@ export function buildReveal(t: RevealTargets, starts: Starts) {
       duration: 0.6,
       ease: "power3.out",
       ...(stagger ? { stagger } : {}),
+      ...(delay ? { delay } : {}),
       ...revealTrigger(trigger, starts.block),
     });
   });

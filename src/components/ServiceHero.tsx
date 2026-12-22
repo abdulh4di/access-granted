@@ -21,6 +21,8 @@ interface ServiceHeroProps {
   trust?: TrustCard[];
   /** hide the row of trust cards */
   showTrust?: boolean;
+  /** just the heading, centred on the page background (no banner, text or button) */
+  headingOnly?: boolean;
 }
 
 export default function ServiceHero({
@@ -44,8 +46,21 @@ export default function ServiceHero({
   ),
   trust = DEFAULT_TRUST,
   showTrust = true,
+  headingOnly = false,
 }: ServiceHeroProps) {
   const TRUST = trust;
+
+  if (headingOnly) {
+    return (
+      // No reveal animation: the heading is there from the first frame.
+      <section className={styles.hero}>
+        <div className={`container ${styles.plain}`}>
+          <h1 className={styles.heading}>{title}</h1>
+        </div>
+      </section>
+    );
+  }
+
   return (
     // Without the trust cards the hero is only text, which sat flat on the page
     // background; it becomes a blue banner panel instead.

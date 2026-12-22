@@ -254,6 +254,10 @@ export default function SectionReveal({
     //                            arrives as one unit, scaling about the row's
     //                            centre, and the next row waits its turn.
     const grouped = root.hasAttribute("data-reveal-block-group");
+    // Opt-in: blocks share the heading's trigger and wait this many seconds,
+    // so a grid already on screen arrives after its heading and intro rather
+    // than with (or before) them.
+    const afterHead = root.hasAttribute("data-reveal-blocks-after-head");
     const byRow = root.hasAttribute("data-reveal-block-rows");
 
     // Opt-in per section: reveal on a short fixed scroll instead of the default
@@ -273,7 +277,9 @@ export default function SectionReveal({
       // changes with the breakpoint (3-up → 2-up → 1-up).
       const blockEntries = !blocks.length
         ? []
-        : byRow
+        : afterHead
+          ? [{ el: blocks, trigger: headTrigger, stagger: 0.12, delay: 0.6 }]
+          : byRow
           ? gridRows(Array.from(blocks)).map((row) => ({
               el: row,
               trigger: row[0],
@@ -304,7 +310,9 @@ export default function SectionReveal({
           // bottom edge plays the zoom while the card is still mostly below the
           // fold — it's over by the time you've scrolled it into view. Hold the
           // rows back on mobile so the motion happens with the card on screen.
-          block: byRow
+          block: afterHead
+            ? headStarts.head
+            : byRow
             ? isDesktop
               ? starts.block
               : "clamp(top 58%)"

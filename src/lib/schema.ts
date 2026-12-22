@@ -1,3 +1,4 @@
+import { coursePath, type Course } from "./courses";
 import { AREAS } from "@/lib/areas";
 import { OG_IMAGE, SITE_URL } from "@/lib/site";
 
@@ -96,6 +97,29 @@ export function serviceJsonLd(path: string, name: string, description: string) {
       telephone: PHONE,
     },
     areaServed: { "@type": "AdministrativeArea", name: "North East England" },
+  };
+}
+
+/** A course sold in the Store. */
+export function courseJsonLd(course: Course, name: string, description: string) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Course",
+    name,
+    description,
+    url: `${SITE_URL}${coursePath(course)}`,
+    provider: { "@type": "Organization", "@id": BUSINESS_ID, name: NAME, sameAs: SITE_URL },
+    offers: {
+      "@type": "Offer",
+      category: "Paid",
+      price: String(course.price),
+      priceCurrency: "GBP",
+    },
+    hasCourseInstance: {
+      "@type": "CourseInstance",
+      courseMode: "Onsite",
+      courseWorkload: course.workload,
+    },
   };
 }
 

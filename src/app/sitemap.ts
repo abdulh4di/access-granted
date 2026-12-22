@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/site";
+import { COURSES, coursePath } from "@/lib/courses";
 
 // Indexable pages only. /thank-you is deliberately left out (it is noindex).
 // Add new pages here when they are created.
@@ -9,6 +10,8 @@ const PATHS = [
   "/gallery",
   "/reviews",
   "/terms",
+  "/store",
+  ...COURSES.map(coursePath),
   "/services/auto-locksmith",
   "/services/auto-locksmith/lost-car-keys",
   "/services/auto-locksmith/car-key-replacement",

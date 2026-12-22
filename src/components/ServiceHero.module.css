@@ -12,6 +12,13 @@
   padding-bottom: 4.5em;
 }
 
+/* Heading-only hero: centred, no banner. */
+.plain {
+  padding-top: 2.25em;
+  padding-bottom: 3.25em;
+  text-align: center;
+}
+
 /* eyebrow + heading grouped so the eyebrow→heading gap matches the
    homepage About Us section (1.5em) */
 .intro {

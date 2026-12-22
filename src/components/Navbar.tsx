@@ -16,6 +16,7 @@ const useIsomorphicLayoutEffect =
 const LINKS = [
   { label: "Home", href: "/" },
   { label: "Gallery", href: "/gallery" },
+  { label: "Store", href: "/store" },
   { label: "Contact", href: "/contact" },
 ];
 

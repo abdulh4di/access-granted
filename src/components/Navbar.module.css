@@ -16,16 +16,29 @@
    centered floating bar with an 80px gap each side and a solid background. */
 @media (min-width: 992px) {
   .scrolled {
-    width: 832px; /* locked to the 992px-breakpoint size (992 - 160), centered */
+    width: 900px; /* fits all five links + CTA with the padding; 46px each side at the 992px breakpoint */
     top: 0.75em;
-    background-color: rgb(244, 243, 240);
-    border-radius: 9999px;
-    box-shadow: 0 12px 32px rgba(7, 6, 7, 0.14);
+    /* Glossy glass: see-through and blurred, a white sheen from the top, and
+       a bright inner edge (shadows, not a border, so the width doesn't change). */
+    background-color: rgba(244, 243, 240, 0.72);
+    background-image: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.7) 0%,
+      rgba(255, 255, 255, 0.18) 55%,
+      rgba(255, 255, 255, 0.06) 100%
+    );
+    -webkit-backdrop-filter: blur(16px) saturate(1.6);
+    backdrop-filter: blur(16px) saturate(1.6);
+    border-radius: 12px;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.95),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.45),
+      0 12px 32px rgba(7, 6, 7, 0.14);
   }
 
   /* Compact content padding once condensed into the pill */
   .scrolled .inner {
-    padding: 5px;
+    padding: 10px 16px;
   }
 }
 

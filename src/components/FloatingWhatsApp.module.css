@@ -2,9 +2,7 @@
   position: fixed;
   right: 24px;
   bottom: 24px;
-  /* Under the page loader's curtain (900) — unlike the navbar and footer, the
-     button isn't structural chrome and shouldn't float over a loading screen. */
-  z-index: 800;
+  z-index: 960; /* above the footer (950), below the navbar (1000) */
   display: flex;
   align-items: center;
   justify-content: center;

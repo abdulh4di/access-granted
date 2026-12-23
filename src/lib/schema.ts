@@ -118,6 +118,10 @@ export function courseJsonLd(course: Course, name: string, description: string) 
             category: "Paid",
             price: String(course.price),
             priceCurrency: "GBP",
+            // Not bookable yet: advertised ahead of its first dates.
+            ...(course.comingSoon
+              ? { availability: "https://schema.org/PreOrder" }
+              : {}),
           },
         }),
     hasCourseInstance: {

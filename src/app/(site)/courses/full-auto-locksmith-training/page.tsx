@@ -3,7 +3,7 @@ import JsonLd from "@/components/JsonLd";
 import { breadcrumbJsonLd, courseJsonLd } from "@/lib/schema";
 import { getGoogleReviews } from "@/lib/reviews";
 import { OG_IMAGE } from "@/lib/site";
-import { courseBuyUrl, courseEnquireUrl, coursePath, getCourse } from "@/lib/courses";
+import { courseEnquireUrl, coursePath, getCourse } from "@/lib/courses";
 import Navbar from "@/components/Navbar";
 import ServiceHero from "@/components/ServiceHero";
 import CourseDetails, {
@@ -18,10 +18,10 @@ import FloatingBuy from "@/components/FloatingBuy";
 const COURSE = getCourse("full-auto-locksmith-training");
 const PATH = coursePath(COURSE);
 const DESCRIPTION =
-  "A four-day, hands-on auto locksmith course in the North East: transponder keys, vehicle entry, key programming and running your own business, with a recognised qualification.";
+  "Coming soon: a four-day, hands-on auto locksmith course in the North East covering transponder keys, vehicle entry, key programming and running your own business, with a recognised qualification.";
 
 export const metadata: Metadata = {
-  title: "Full Auto Locksmith Training Course | Access Granted",
+  title: "Full Auto Locksmith Training Course (Coming Soon) | Access Granted",
   description: DESCRIPTION,
   alternates: { canonical: PATH },
   openGraph: {
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     url: PATH,
     siteName: "Access Granted Northeast",
     images: [OG_IMAGE],
-    title: "Full Auto Locksmith Training Course: 4 Days",
+    title: "Full Auto Locksmith Training Course: 4 Days, Coming Soon",
     description: DESCRIPTION,
   },
 };
@@ -142,7 +142,7 @@ export default async function FullAutoLocksmithTrainingPage() {
       />
       <Navbar />
       <header>
-        <ServiceHero headingOnly title="Full Auto Locksmith Training Course" />
+        <ServiceHero headingOnly badge="Coming soon" title="Full Auto Locksmith Training Course" />
       </header>
       <main id="main">
         <CourseDetails
@@ -174,7 +174,7 @@ export default async function FullAutoLocksmithTrainingPage() {
             cta={{
               title: "Ready to start a new career?",
               text: "Leave with practical experience, a recognised qualification and a clearer direction for your next step.",
-              label: "Enquire About Dates",
+              label: "Register Interest",
               href: courseEnquireUrl(COURSE),
             }}
           />
@@ -188,8 +188,8 @@ export default async function FullAutoLocksmithTrainingPage() {
               { value: "200+", label: "Jobs completed" },
             ]}
             cta={{
-              label: "Buy Course Now",
-              href: courseBuyUrl(COURSE),
+              label: "Register Interest",
+              href: courseEnquireUrl(COURSE),
             }}
           />
         </CourseDetails>

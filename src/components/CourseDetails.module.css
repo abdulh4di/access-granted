@@ -68,6 +68,21 @@
   transition: background-color var(--transition-base);
 }
 
+/* Takes the cart's place while a course can't be booked yet. */
+.soon {
+  flex-shrink: 0;
+  margin-left: auto;
+  padding: 0.5em 1em;
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 0.875em;
+  line-height: 1.4;
+  color: var(--color-white);
+  background-color: var(--color-black);
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+}
+
 .cart:hover {
   background-color: #0059a8;
 }
@@ -616,6 +631,16 @@
 
   .priceDuration {
     font-size: 0.9375em;
+  }
+
+  /* No room beside the price on phones: the pill drops to its own line. */
+  .cardHead:has(.soon) {
+    flex-wrap: wrap;
+    row-gap: 1em;
+  }
+
+  .soon {
+    margin-left: 0;
   }
 
   .title,

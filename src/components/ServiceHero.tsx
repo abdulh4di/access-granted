@@ -23,6 +23,8 @@ interface ServiceHeroProps {
   showTrust?: boolean;
   /** just the heading, centred on the page background (no banner, text or button) */
   headingOnly?: boolean;
+  /** headingOnly: a pill above the heading, e.g. "Coming soon" */
+  badge?: string;
 }
 
 export default function ServiceHero({
@@ -47,6 +49,7 @@ export default function ServiceHero({
   trust = DEFAULT_TRUST,
   showTrust = true,
   headingOnly = false,
+  badge,
 }: ServiceHeroProps) {
   const TRUST = trust;
 
@@ -55,6 +58,7 @@ export default function ServiceHero({
       // No reveal animation: the heading is there from the first frame.
       <section className={styles.hero}>
         <div className={`container ${styles.plain}`}>
+          {badge && <span className={`eyebrow ${styles.badge}`}>{badge}</span>}
           <h1 className={styles.heading}>{title}</h1>
         </div>
       </section>

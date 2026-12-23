@@ -19,6 +19,10 @@
   text-align: center;
 }
 
+.plain .badge {
+  margin-bottom: 1.25em;
+}
+
 /* eyebrow + heading grouped so the eyebrow→heading gap matches the
    homepage About Us section (1.5em) */
 .intro {

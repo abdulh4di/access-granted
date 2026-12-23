@@ -14,11 +14,12 @@ import styles from "./Navbar.module.css";
 const useIsomorphicLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
-type NavLink = { label: string; href: string };
+type NavLink = { label: string; href: string; soon?: boolean };
 
 const COURSE_LINKS: NavLink[] = COURSES.map((c) => ({
   label: c.title,
   href: coursePath(c),
+  soon: c.comingSoon,
 }));
 
 const SERVICE_LINKS: NavLink[] = [
@@ -269,6 +270,7 @@ export default function Navbar() {
                         onClick={closeAll}
                       >
                         {s.label}
+                        {s.soon && <span className={styles.soonTag}>Coming soon</span>}
                       </Link>
                     </li>
                   ))}

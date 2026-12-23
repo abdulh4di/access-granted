@@ -9,7 +9,10 @@ const PAGES = [
   { label: "Home", href: "/" },
   { label: "Gallery", href: "/gallery" },
   { label: "Reviews", href: "/reviews" },
-  ...COURSES.map((c) => ({ label: c.title, href: coursePath(c) })),
+  ...COURSES.map((c) => ({
+    label: c.comingSoon ? `${c.title} (coming soon)` : c.title,
+    href: coursePath(c),
+  })),
   { label: "Contact", href: "/contact" },
   { label: "Terms & Conditions", href: "/terms" },
 ];

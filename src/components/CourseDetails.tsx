@@ -82,31 +82,35 @@ export default function CourseDetails({
                     <span className={styles.priceDuration}>{course.duration}</span>
                   </h3>
                 )}
-                <a
-                  href={courseBuyUrl(course)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={styles.cart}
-                  aria-label={
-                    course.price === null
-                      ? `Enquire about the ${course.title} course`
-                      : `Buy now – ${coursePrice(course)}`
-                  }
-                >
-                  <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
-                    <g
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <circle cx="8" cy="21" r="1" />
-                      <circle cx="19" cy="21" r="1" />
-                      <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" />
-                    </g>
-                  </svg>
-                </a>
+                {course.comingSoon ? (
+                  <span className={styles.soon}>Coming soon</span>
+                ) : (
+                  <a
+                    href={courseBuyUrl(course)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={styles.cart}
+                    aria-label={
+                      course.price === null
+                        ? `Enquire about the ${course.title} course`
+                        : `Buy now – ${coursePrice(course)}`
+                    }
+                  >
+                    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+                      <g
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <circle cx="8" cy="21" r="1" />
+                        <circle cx="19" cy="21" r="1" />
+                        <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" />
+                      </g>
+                    </svg>
+                  </a>
+                )}
               </div>
               <div className={styles.priceBody}>
                 <p className={styles.cardText}>{intro}</p>

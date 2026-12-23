@@ -21,6 +21,11 @@ export type Course = {
    * Leave empty to hide the "Book Now" button; the enquire button stays.
    */
   paymentUrl: string;
+  /**
+   * Not bookable yet: the page shows "Coming soon", buying is replaced by
+   * registering interest (WhatsApp), and the nav and footer flag it.
+   */
+  comingSoon?: boolean;
 };
 
 export const COURSES: Course[] = [
@@ -49,6 +54,7 @@ export const COURSES: Course[] = [
     duration: "4 full days",
     workload: "P4D",
     paymentUrl: "",
+    comingSoon: true,
   },
 ];
 
@@ -63,12 +69,14 @@ export function getCourse(slug: string): Course {
 /** WhatsApp chat with an enquiry about this course already typed in. */
 export const courseEnquireUrl = (course: Course) =>
   `https://wa.me/447777474195?text=${encodeURIComponent(
-    `Hi, I'd like to enquire about availability for the ${course.title} course.`,
+    course.comingSoon
+      ? `Hi, I'd like to register my interest in the ${course.title}.`
+      : `Hi, I'd like to enquire about availability for the ${course.title} course.`,
   )}`;
 
 /** Where "Buy now" goes: Stripe once there's a Payment Link, else the enquiry. */
 export const courseBuyUrl = (course: Course) =>
-  course.paymentUrl || courseEnquireUrl(course);
+  (!course.comingSoon && course.paymentUrl) || courseEnquireUrl(course);
 
 /** "£499", or "Price on request" while the client hasn't set one. */
 export const coursePrice = (course: Course) =>

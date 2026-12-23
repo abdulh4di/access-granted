@@ -36,9 +36,11 @@ export function usePageCurtained() {
 }
 
 /**
- * The homepage is exempt. It's the first thing most visitors see, and a curtain
- * in front of it delays the hero for no gain — the reveals set their "from"
- * state before paint on their own, so there's nothing there to hide.
+ * The homepage is exempt when a visitor *lands* on it. It's the first thing
+ * most visitors see, and a curtain in front of it delays the hero for no gain —
+ * the reveals set their "from" state before paint on their own, so there's
+ * nothing there to hide. Navigating to it from another page still shows the
+ * curtain, so every page change gets the spinner.
  */
 const NO_LOADER = ["/"];
 
@@ -101,7 +103,12 @@ export default function PageLoader({
   // from the effect would only do it a paint later, after the new page had
   // already been shown.
   const [settledPath, setSettledPath] = useState<string | null>(null);
-  const exempt = NO_LOADER.includes(pathname);
+  // Set (during render, so it applies in the same commit) the first time the
+  // route changes; after that no route is exempt.
+  const [landingPath] = useState(pathname);
+  const [navigated, setNavigated] = useState(false);
+  if (!navigated && pathname !== landingPath) setNavigated(true);
+  const exempt = !navigated && NO_LOADER.includes(pathname);
   // Exempt routes are ready from the first render, so their reveals run at
   // hydration exactly as they would with no loader in the tree at all.
   const ready = exempt || settledPath === pathname;
@@ -154,7 +161,7 @@ export default function PageLoader({
       */}
       <div
         data-page-curtain
-        className={`${styles.overlay} ${ready ? styles.hidden : ""}`}
+        className={`${styles.overlay} ${ready ? styles.hidden : ""} ${navigated ? styles.navigated : ""}`}
         role="status"
         aria-live="polite"
         aria-label={ready ? "" : "Loading"}

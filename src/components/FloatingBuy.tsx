@@ -7,6 +7,8 @@ import { courseBuyUrl, coursePrice, type Course } from "@/lib/courses";
  * until one is set.
  */
 export default function FloatingBuy({ course }: { course: Course }) {
+  if (course.comingSoon) return null; // nothing to buy yet
+
   return (
     <a
       href={courseBuyUrl(course)}

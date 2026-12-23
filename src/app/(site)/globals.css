@@ -83,6 +83,11 @@
   --radius-circle: 2.64em; /* 42px social chips */
   --radius-pill: 15em; /* 240px fully rounded */
 
+  /* Light cards on the grey page: a hairline edge (drawn as an inset outline,
+     so nothing changes size) and a soft lift, so they stand out clearly. */
+  --card-edge: 1px solid rgba(0, 107, 199, 0.12); /* brand blue #006bc7 */
+  --card-shadow: 0 1px 2px rgba(0, 107, 199, 0.08), 0 8px 24px rgba(0, 107, 199, 0.14);
+
   /* Transitions */
   --transition-fast: 150ms ease;
   --transition-base: 0.5s ease;
@@ -210,6 +215,13 @@ h6 {
 
 p {
   overflow-wrap: break-word;
+}
+
+/* No paragraph, list item or card text ends on a line holding a single word:
+   the browser rebalances the last lines instead. Inherited, so it covers all
+   text; headings set to \`balance\` keep that. */
+body {
+  text-wrap: pretty;
 }
 
 /* ==========================================================================

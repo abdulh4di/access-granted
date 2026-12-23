@@ -109,12 +109,17 @@ export function courseJsonLd(course: Course, name: string, description: string) 
     description,
     url: `${SITE_URL}${coursePath(course)}`,
     provider: { "@type": "Organization", "@id": BUSINESS_ID, name: NAME, sameAs: SITE_URL },
-    offers: {
-      "@type": "Offer",
-      category: "Paid",
-      price: String(course.price),
-      priceCurrency: "GBP",
-    },
+    // Only advertise an offer once there is a real price.
+    ...(course.price === null
+      ? {}
+      : {
+          offers: {
+            "@type": "Offer",
+            category: "Paid",
+            price: String(course.price),
+            priceCurrency: "GBP",
+          },
+        }),
     hasCourseInstance: {
       "@type": "CourseInstance",
       courseMode: "Onsite",

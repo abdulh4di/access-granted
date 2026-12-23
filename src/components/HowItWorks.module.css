@@ -43,6 +43,9 @@
   padding: 2em;
   background-color: var(--color-bg-white);
   border-radius: var(--radius-lg);
+  box-shadow: var(--card-shadow);
+  outline: var(--card-edge);
+  outline-offset: -1px;
 }
 
 .icon {

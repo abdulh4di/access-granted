@@ -1,6 +1,7 @@
 import styles from "./CourseDetails.module.css";
-import { courseBuyUrl, type Course } from "@/lib/courses";
+import { courseBuyUrl, coursePrice, type Course } from "@/lib/courses";
 import SectionReveal from "./SectionReveal";
+import TopicPoints from "./TopicPoints";
 
 interface CourseDetailsProps {
   course: Course;
@@ -65,18 +66,32 @@ export default function CourseDetails({
                 <CardIcon>
                   <path d="M17 19H7c2-1.5 2.5-3.5 2.5-6V9a3.5 3.5 0 0 1 6.3-2.1M7 13h7" />
                 </CardIcon>
-                <h3 className={styles.priceHead}>
-                  <span className={`${styles.cardTitle} ${styles.priceTitle}`}>
-                    £{course.price}
-                  </span>
-                  <span className={styles.priceDuration}>{course.duration}</span>
-                </h3>
+                {course.price === null ? (
+                  // No price yet: the length leads, with "Price on request".
+                  <h3 className={styles.priceHead}>
+                    <span className={`${styles.cardTitle} ${styles.priceTitle}`}>
+                      {course.duration}
+                    </span>
+                    <span className={styles.priceDuration}>{coursePrice(course)}</span>
+                  </h3>
+                ) : (
+                  <h3 className={styles.priceHead}>
+                    <span className={`${styles.cardTitle} ${styles.priceTitle}`}>
+                      {coursePrice(course)}
+                    </span>
+                    <span className={styles.priceDuration}>{course.duration}</span>
+                  </h3>
+                )}
                 <a
                   href={courseBuyUrl(course)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={styles.cart}
-                  aria-label={`Buy now – £${course.price}`}
+                  aria-label={
+                    course.price === null
+                      ? `Enquire about the ${course.title} course`
+                      : `Buy now – ${coursePrice(course)}`
+                  }
                 >
                   <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
                     <g
@@ -201,7 +216,9 @@ export function CourseTopics({
 }: {
   items: {
     title: string;
-    desc: string;
+    desc?: string;
+    /** bullet list under the title */
+    points?: string[];
     image?: string;
     photo: string;
     /** shift the photo's crop, e.g. "70% center" */
@@ -221,7 +238,8 @@ export function CourseTopics({
           />
           <div className={styles.topicText}>
             <h3 className={styles.topicTitle}>{t.title}</h3>
-            <p>{t.desc}</p>
+            {t.desc && <p>{t.desc}</p>}
+            {t.points && <TopicPoints points={t.points} />}
           </div>
         </li>
       ))}
@@ -278,10 +296,10 @@ export function CourseWhy({
 }
 
 type FitPoint = {
-  icon: "question" | "pound" | "calendar";
+  icon: "question" | "pound" | "calendar" | "check";
   tone: "light" | "blue" | "silver";
   title: string;
-  desc: string;
+  desc?: string;
 };
 
 const FIT_ICONS: Record<FitPoint["icon"], string> = {
@@ -289,6 +307,7 @@ const FIT_ICONS: Record<FitPoint["icon"], string> = {
     "M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z",
   pound: "M17 19H7c2-1.5 2.5-3.5 2.5-6V9a3.5 3.5 0 0 1 6.3-2.1M7 13h7",
   calendar: "M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z",
+  check: "M20 6 9 17l-5-5",
 };
 
 /**
@@ -339,7 +358,7 @@ export function CourseFit({
               </svg>
             </span>
             <h3 className={styles.fitTitle}>{p.title}</h3>
-            <p className={styles.fitDesc}>{p.desc}</p>
+            {p.desc && <p className={styles.fitDesc}>{p.desc}</p>}
           </li>
         ))}
       </ul>

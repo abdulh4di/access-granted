@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { COURSES, coursePath } from "@/lib/courses";
 import styles from "./Footer.module.css";
 import SocialLinks from "./SocialLinks";
 import FooterReveal from "./FooterReveal";
@@ -8,7 +9,7 @@ const PAGES = [
   { label: "Home", href: "/" },
   { label: "Gallery", href: "/gallery" },
   { label: "Reviews", href: "/reviews" },
-  { label: "Courses", href: "/courses" },
+  ...COURSES.map((c) => ({ label: c.title, href: coursePath(c) })),
   { label: "Contact", href: "/contact" },
   { label: "Terms & Conditions", href: "/terms" },
 ];

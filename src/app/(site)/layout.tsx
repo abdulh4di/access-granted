@@ -4,6 +4,7 @@ import { Anton, Inter, Plus_Jakarta_Sans } from "next/font/google";
 import { OG_IMAGE, SITE_URL } from "@/lib/site";
 import FloatingWhatsApp from "@/components/FloatingWhatsApp";
 import ImageSkeletons from "@/components/ImageSkeletons";
+import NoOrphans from "@/components/NoOrphans";
 import PageLoader from "@/components/PageLoader";
 import ScrollRestore from "@/components/ScrollRestore";
 
@@ -89,6 +90,7 @@ export default function RootLayout({
         <PageLoader>{children}</PageLoader>
         <ImageSkeletons />
         <ScrollRestore />
+        <NoOrphans />
         <FloatingWhatsApp />
       </body>
     </html>

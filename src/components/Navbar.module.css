@@ -12,34 +12,22 @@
     border-radius 0.5s ease;
 }
 
-/* Desktop (screens without the menu button): on scroll, condense into a
-   centered floating bar with an 80px gap each side and a solid background. */
-@media (min-width: 992px) {
-  .scrolled {
-    width: 900px; /* fits all five links + CTA with the padding; 46px each side at the 992px breakpoint */
-    top: 0.75em;
-    /* Glossy glass: see-through and blurred, a white sheen from the top, and
-       a bright inner edge (shadows, not a border, so the width doesn't change). */
-    background-color: rgba(244, 243, 240, 0.72);
-    background-image: linear-gradient(
-      180deg,
-      rgba(255, 255, 255, 0.7) 0%,
-      rgba(255, 255, 255, 0.18) 55%,
-      rgba(255, 255, 255, 0.06) 100%
-    );
-    -webkit-backdrop-filter: blur(16px) saturate(1.6);
-    backdrop-filter: blur(16px) saturate(1.6);
-    border-radius: 12px;
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.95),
-      inset 0 0 0 1px rgba(255, 255, 255, 0.45),
-      0 12px 32px rgba(7, 6, 7, 0.14);
-  }
-
-  /* Compact content padding once condensed into the pill */
-  .scrolled .inner {
-    padding: 10px 16px;
-  }
+/* Stays full width and stuck to the top while scrolling, at every size. Once
+   scrolled it turns dark (near-black frosted glass, like the footer), so it
+   stands out clearly from the light page. Colour overrides for the dark state
+   are at the end of this file. */
+.scrolled {
+  background-color: rgba(7, 6, 7, 0.88);
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.08) 0%,
+    rgba(255, 255, 255, 0) 60%
+  );
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  backdrop-filter: blur(16px) saturate(1.4);
+  box-shadow:
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+    0 8px 24px rgba(7, 6, 7, 0.25);
 }
 
 .inner {
@@ -71,8 +59,8 @@
   display: flex;
   align-items: center;
   gap: 0.25em;
-  margin-right: auto;
-  margin-left: 1.25em;
+  /* Centred in the space between the logo and the CTA. */
+  margin-inline: auto;
 }
 
 .link {
@@ -139,6 +127,8 @@
 .chevron {
   width: 1.25em;
   height: 1.25em;
+  /* the icon's arrow starts ~5px into its box; pull it up to the label */
+  margin-left: -0.25em;
   opacity: 0.5;
   transition: transform 0.5s ease;
 }
@@ -251,107 +241,251 @@
   background-color: var(--color-blue-light);
 }
 
-/* Tablet & below — collapse to burger menu */
+/* Tablet & below: burger menu. Layout and motion follow the client's
+   reference drawer (bordered full-width rows, slide-down sheet, chevron
+   sub-menu, bars-to-X button), in the Access Granted colours and fonts. */
 @media (max-width: 991px) {
-  /* Only the inner card should read as sticky — make the surrounding
-     full-width band transparent so page content shows around/behind it. */
-  .nav {
-    padding: 0.75em var(--container-padding);
-    background-color: transparent;
-  }
-
-  .burger {
-    display: flex;
-    order: 3;
-  }
-
-  .cta {
-    display: none; /* hidden once the hamburger menu appears */
-  }
-
-  /* Container holding the logo + menu becomes a soft rounded card */
   .inner {
     position: relative;
-    flex-wrap: wrap;
-    padding: 5px;
-    background-color: var(--color-bg-white);
-    border-radius: 1rem;
-    box-shadow: 0 8px 24px rgba(7, 6, 7, 0.1); /* keeps the card visible while floating over content */
-    transition: opacity 0.5s ease;
-    opacity: 1;
+    gap: 0.5em;
+    padding-block: 12px;
   }
 
+  /* Square bordered menu button; three bars that turn into an X. */
+  .burger {
+    position: relative;
+    display: flex;
+    order: 3;
+    flex-shrink: 0;
+    width: 2.5em;
+    height: 2.5em;
+    padding: 0;
+    background-color: var(--color-bg-white);
+    border: 1px solid #cfcfca;
+    border-radius: 0.625em;
+  }
+
+  .burger span {
+    position: absolute;
+    left: 50%;
+    width: 1.125em;
+    height: 1.5px;
+    margin-left: -0.5625em;
+    border-radius: 0;
+    transition:
+      transform 0.3s cubic-bezier(0.7, 0, 0.2, 1),
+      top 0.3s cubic-bezier(0.7, 0, 0.2, 1),
+      opacity 0.2s ease;
+  }
+
+  .burger span:nth-child(1) {
+    top: calc(50% - 0.4375em);
+  }
+
+  .burger span:nth-child(2) {
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  .burger span:nth-child(3) {
+    top: calc(50% + 0.4375em - 1.5px);
+  }
+
+  .burger[aria-expanded="true"] span:nth-child(1) {
+    top: 50%;
+    transform: translateY(-50%) rotate(45deg);
+  }
+
+  .burger[aria-expanded="true"] span:nth-child(2) {
+    opacity: 0;
+  }
+
+  .burger[aria-expanded="true"] span:nth-child(3) {
+    top: 50%;
+    transform: translateY(-50%) rotate(-45deg);
+  }
+
+  /* Compact call-out button beside the menu button (hidden on small phones). */
+  .cta {
+    order: 2;
+    margin-left: auto;
+    padding: 0.5em 1em;
+    font-size: 0.875em;
+  }
+
+  /* Drawer: full-width sheet that slides down from under the bar. */
   .links {
     order: 4;
     position: absolute;
     left: 0;
     right: 0;
-    top: calc(100% + 0.5em);
+    top: 100%;
     z-index: 50;
     flex-direction: column;
     align-items: stretch;
     gap: 0;
     margin: 0;
-    padding: 0.5em 1.25em;
-    background-color: var(--color-bg-white);
-    border-radius: 1rem;
-    opacity: 0;
+    padding: 0;
+    max-height: 0;
+    overflow: hidden;
     visibility: hidden;
-    transform: translateY(-0.75em);
+    background-color: var(--color-bg-gray); /* same as the bar */
+    border-bottom: 1px solid #d6d6d1;
+    border-radius: 0;
     transition:
-      opacity 0.5s ease,
-      transform 0.5s ease,
-      visibility 0.5s ease;
+      max-height 0.32s cubic-bezier(0.7, 0, 0.2, 1),
+      visibility 0s linear 0.32s;
   }
 
   .linksOpen {
-    opacity: 1;
+    max-height: calc(100vh - 4rem);
+    overflow-y: auto;
     visibility: visible;
-    transform: translateY(0);
-    box-shadow: 0 12px 32px #07060724;
+    transition: max-height 0.32s cubic-bezier(0.7, 0, 0.2, 1);
   }
 
-  .link {
-    padding: 0.9em 0.25em;
+  .links > li {
+    width: 100%;
+  }
+
+  /* Each link is a full-width row with a divider above it. */
+  .link,
+  .active,
+  .dropdownToggle.active {
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
+    padding: 1.125rem var(--container-padding);
     font-size: 1em;
+    text-align: left;
+    background: transparent;
+    border: none;
+    border-top: 1px solid #d6d6d1;
+    border-radius: 0;
   }
 
-  /* Services submenu expands inline within the mobile menu */
+  /* The current page reads in brand blue (no pill in the drawer). */
+  .active,
+  .dropdownToggle.active,
+  .links:not([data-pill]) .active {
+    color: var(--color-blue);
+    font-weight: 500;
+    background: transparent;
+  }
+
+  .links > .indicator {
+    display: none;
+  }
+
+  /* Services sub-links: indented rows on a slightly darker band. */
   .dropdown {
     position: static;
-    box-shadow: none;
-    background-color: transparent;
-    border-radius: 0;
-    padding: 0 0 0.5em 0.75em;
+    padding: 0;
     gap: 0;
+    background-color: rgba(7, 6, 7, 0.04); /* a touch darker than the drawer, in either state */
+    border-radius: 0;
+    box-shadow: none;
   }
 
-  .dropdownLink {
-    font-size: 1em;
-    padding: 0.7em 0.25em;
-    border-radius: 0;
+  .dropdownLink,
+  .dropdownActive,
+  .dropdownActive:hover {
+    padding: 1rem var(--container-padding) 1rem calc(var(--container-padding) + 1rem);
+    font-size: 0.9375em;
     white-space: normal;
+    border-top: 1px solid #d6d6d1;
+    border-radius: 0;
   }
 
   .dropdownLink:hover {
     background-color: var(--color-bg-gray);
   }
 
-  /* The stacked menu has no slide: the active link carries the pill. */
-  .links > .indicator {
-    display: none;
+  .dropdownActive,
+  .dropdownActive:hover {
+    color: var(--color-blue);
+    font-weight: 500;
+    background-color: transparent;
+  }
+}
+
+@media (max-width: 479px) {
+  .cta {
+    display: none; /* no room beside the logo on small phones */
+  }
+}
+
+@media (max-width: 991px) and (prefers-reduced-motion: reduce) {
+  .burger span,
+  .links,
+  .linksOpen {
+    transition: none;
+  }
+}
+
+/* ---------- Dark (scrolled) state ---------- */
+
+.scrolled .link {
+  color: var(--color-white);
+}
+
+.scrolled .chevron {
+  filter: invert(1); /* the chevron icon is dark; make it light on the dark bar */
+}
+
+/* Desktop: the light-blue pill keeps dark text so it stays readable. */
+.scrolled .active {
+  color: var(--color-text-black);
+}
+
+/* ...and its dropdown arrow stays dark with it (desktop only; in the
+   phone/tablet drawer the active row sits on the dark sheet). */
+@media (min-width: 992px) {
+  .scrolled .active .chevron {
+    filter: none;
+  }
+}
+
+@media (max-width: 991px) {
+  .scrolled .burger {
+    background-color: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.22);
   }
 
-  .active,
-  .dropdownToggle.active {
-    padding: 0.9em 0.75em;
-    background-color: var(--color-blue-light);
-    border-color: rgba(125, 185, 238, 0.4);
-    border-radius: 0.625em;
+  .scrolled .burger span {
+    background-color: var(--color-white);
   }
 
-  .dropdownActive {
-    padding-inline: 0.75em;
-    border-radius: 0.625em;
+  /* Drawer matches the dark bar (solid: a blur inside the blurred bar can't
+     reach the page behind it). */
+  .scrolled .links {
+    background-color: rgb(20, 19, 20);
+    border-bottom-color: rgba(255, 255, 255, 0.12);
+  }
+
+  .scrolled .link,
+  .scrolled .active,
+  .scrolled .dropdownToggle.active,
+  .scrolled .dropdownLink {
+    border-top-color: rgba(255, 255, 255, 0.12);
+  }
+
+  .scrolled .active,
+  .scrolled .dropdownToggle.active,
+  .scrolled .dropdownActive,
+  .scrolled .links:not([data-pill]) .active {
+    color: var(--color-blue-light);
+  }
+
+  .scrolled .dropdown {
+    background-color: rgba(255, 255, 255, 0.05);
+  }
+
+  .scrolled .dropdownLink {
+    color: rgba(255, 255, 255, 0.8);
+  }
+
+  .scrolled .dropdownLink:hover {
+    background-color: rgba(255, 255, 255, 0.08);
   }
 }

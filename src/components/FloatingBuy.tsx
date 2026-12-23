@@ -1,5 +1,5 @@
 import styles from "./FloatingBuy.module.css";
-import { courseBuyUrl, type Course } from "@/lib/courses";
+import { courseBuyUrl, coursePrice, type Course } from "@/lib/courses";
 
 /**
  * Floating checkout (cart) button stacked above the WhatsApp button, for course pages
@@ -13,7 +13,11 @@ export default function FloatingBuy({ course }: { course: Course }) {
       className={styles.fab}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={`Buy the ${course.title} course – £${course.price}`}
+      aria-label={
+        course.price === null
+          ? `Enquire about the ${course.title} course`
+          : `Buy the ${course.title} course – ${coursePrice(course)}`
+      }
     >
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
         <g

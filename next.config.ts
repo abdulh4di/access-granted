@@ -24,8 +24,11 @@ const nextConfig: NextConfig = {
         destination: `/assets/images/gallery/${to}`,
         permanent: true,
       })),
-      // The Store was renamed Courses; keep the old addresses working.
-      { source: "/store", destination: "/courses", permanent: true },
+      // There is no courses list page (the nav has a Courses dropdown), so the
+      // old list addresses land on the first course. Temporary, in case a list
+      // page comes back.
+      { source: "/courses", destination: "/courses/introduction-to-locksmithing", permanent: false },
+      { source: "/store", destination: "/courses/introduction-to-locksmithing", permanent: false },
       { source: "/store/:slug", destination: "/courses/:slug", permanent: true },
     ];
   },

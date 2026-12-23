@@ -1,18 +1,18 @@
 /**
  * Courses sold on the site. Add a course here and give it a page at
- * src/app/(site)/courses/<slug>/page.tsx; the Courses page and the sitemap pick
- * it up from this list.
+ * src/app/(site)/courses/<slug>/page.tsx; the nav and footer
+ * menus and the sitemap pick it up from this list.
  */
 export type Course = {
   slug: string;
   title: string;
-  /** shown on the Courses page card */
+  /** short description; not shown since the courses list page was removed */
   summary: string;
-  /** Courses page card photo, under /public */
+  /** card photo, under /public; kept for a future list page */
   image: string;
   imageAlt: string;
-  /** whole pounds */
-  price: number;
+  /** whole pounds; null until the client confirms it ("Price on request") */
+  price: number | null;
   duration: string;
   /** ISO 8601 duration for schema.org, e.g. "P1D" */
   workload: string;
@@ -37,6 +37,19 @@ export const COURSES: Course[] = [
     workload: "P1D",
     paymentUrl: "",
   },
+  {
+    slug: "full-auto-locksmith-training",
+    title: "Full Auto Locksmith Training Course",
+    summary:
+      "Four days of hands-on professional training: transponder keys, vehicle entry, all-keys-lost jobs, key programming and how to start and run your own auto locksmith business, with a recognised qualification.",
+    image: "/assets/images/course-tools-equipment.webp",
+    imageAlt:
+      "A key-cutting machine, key programmer, lock picks and car keys laid out",
+    price: 2499,
+    duration: "4 full days",
+    workload: "P4D",
+    paymentUrl: "",
+  },
 ];
 
 export const coursePath = (c: Course) => `/courses/${c.slug}`;
@@ -56,3 +69,11 @@ export const courseEnquireUrl = (course: Course) =>
 /** Where "Buy now" goes: Stripe once there's a Payment Link, else the enquiry. */
 export const courseBuyUrl = (course: Course) =>
   course.paymentUrl || courseEnquireUrl(course);
+
+/** "£499", or "Price on request" while the client hasn't set one. */
+export const coursePrice = (course: Course) =>
+  course.price === null ? "Price on request" : `£${course.price}`;
+
+/** Button wording: "Buy now" once there's a price, otherwise "Enquire now". */
+export const courseBuyLabel = (course: Course) =>
+  course.price === null ? "Enquire now" : "Buy now";

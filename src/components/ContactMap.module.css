@@ -41,6 +41,9 @@
   border-radius: 1.5em;
   overflow: hidden;
   background-color: var(--color-bg-white);
+  box-shadow: var(--card-shadow);
+  outline: var(--card-edge);
+  outline-offset: -1px;
 }
 
 .frame iframe {

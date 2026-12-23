@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { gsap } from "gsap";
 import { prefersReducedMotion } from "./revealCore";
+import { COURSES, coursePath } from "@/lib/courses";
 import styles from "./Navbar.module.css";
 
 // Layout effect before paint on the client (falls back to useEffect on the
@@ -13,15 +14,14 @@ import styles from "./Navbar.module.css";
 const useIsomorphicLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
-const LINKS = [
-  { label: "Home", href: "/" },
-  { label: "Gallery", href: "/gallery" },
-  { label: "Courses", href: "/courses" },
-  { label: "Contact", href: "/contact" },
-];
+type NavLink = { label: string; href: string };
 
-// Placeholder hrefs — these will point to dedicated service pages once designed.
-const SERVICE_LINKS = [
+const COURSE_LINKS: NavLink[] = COURSES.map((c) => ({
+  label: c.title,
+  href: coursePath(c),
+}));
+
+const SERVICE_LINKS: NavLink[] = [
   { label: "Auto Locksmith Services", href: "/services/auto-locksmith" },
   {
     label: "Vehicle Coding & Diagnostics",
@@ -38,6 +38,20 @@ const SERVICE_LINKS = [
   },
 ];
 
+// Top-level items in order. An item with `items` is a dropdown; `base` is
+// the path its pages live under, so the toggle shows as active on them.
+type NavItem =
+  | (NavLink & { items?: undefined })
+  | { label: string; base: string; items: NavLink[] };
+
+const ITEMS: NavItem[] = [
+  { label: "Home", href: "/" },
+  { label: "Gallery", href: "/gallery" },
+  { label: "Courses", base: "/courses/", items: COURSE_LINKS },
+  { label: "Contact", href: "/contact" },
+  { label: "Services", base: "/services/", items: SERVICE_LINKS },
+];
+
 // Where the active-page pill sat on the last page. Each page renders its own
 // Navbar, so this lives outside the component: the new page's Navbar reads it
 // and slides the pill from there to its own link.
@@ -49,9 +63,9 @@ let arrival: { path: string; from: PillBox } | null = null;
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
-  const [servicesOpen, setServicesOpen] = useState(false);
+  // Which dropdown is open (by label), if any.
+  const [menu, setMenu] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
-  const servicesRef = useRef<HTMLLIElement>(null);
   const linksRef = useRef<HTMLUListElement>(null);
   const indicatorRef = useRef<HTMLLIElement>(null);
   const pathname = usePathname();
@@ -59,7 +73,6 @@ export default function Navbar() {
   // and the pages beneath it.
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
-  const inServices = pathname.startsWith("/services/");
 
   // Active-page pill: measure the active link and place the pill behind it.
   // Arriving from another page, start where the pill was there and slide over.
@@ -134,14 +147,13 @@ export default function Navbar() {
   }, []);
 
   useEffect(() => {
-    if (!servicesOpen) return;
+    if (!menu) return;
     function onDocClick(e: MouseEvent) {
-      if (servicesRef.current && !servicesRef.current.contains(e.target as Node)) {
-        setServicesOpen(false);
-      }
+      const inside = (e.target as Element | null)?.closest?.("[data-dropdown]");
+      if (!inside) setMenu(null);
     }
     function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") setServicesOpen(false);
+      if (e.key === "Escape") setMenu(null);
     }
     document.addEventListener("mousedown", onDocClick);
     document.addEventListener("keydown", onKey);
@@ -149,11 +161,24 @@ export default function Navbar() {
       document.removeEventListener("mousedown", onDocClick);
       document.removeEventListener("keydown", onKey);
     };
-  }, [servicesOpen]);
+  }, [menu]);
+
+  // Close the drawer if the screen widens to the desktop layout.
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 992px)");
+    const onChange = (e: MediaQueryListEvent) => {
+      if (e.matches) {
+        setOpen(false);
+        setMenu(null);
+      }
+    };
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
 
   const closeAll = () => {
     setOpen(false);
-    setServicesOpen(false);
+    setMenu(null);
   };
 
   return (
@@ -180,9 +205,10 @@ export default function Navbar() {
           className={styles.burger}
           aria-expanded={open}
           aria-label="Toggle navigation menu"
+          aria-controls="nav-drawer"
           onClick={() => {
             setOpen((v) => !v);
-            setServicesOpen(false);
+            setMenu(null);
           }}
         >
           <span />
@@ -191,57 +217,65 @@ export default function Navbar() {
         </button>
 
         <ul
+          id="nav-drawer"
           ref={linksRef}
           className={`${styles.links} ${open ? styles.linksOpen : ""}`}
         >
           <li ref={indicatorRef} className={styles.indicator} aria-hidden="true" />
-          {LINKS.map((l) => (
-            <li key={l.label}>
-              <Link
-                href={l.href}
-                className={`${styles.link} ${isActive(l.href) ? styles.active : ""}`}
-                aria-current={isActive(l.href) ? "page" : undefined}
-                onClick={closeAll}
-              >
-                {l.label}
-              </Link>
-            </li>
-          ))}
-
-          <li className={styles.hasDropdown} ref={servicesRef}>
-            <button
-              type="button"
-              className={`${styles.link} ${styles.dropdownToggle} ${inServices ? styles.active : ""}`}
-              aria-expanded={servicesOpen}
-              aria-haspopup="true"
-              onClick={() => setServicesOpen((v) => !v)}
-            >
-              Services
-              <img
-                src="/assets/images/ag-icon-chevron.svg"
-                alt=""
-                width={20}
-                height={20}
-                aria-hidden="true"
-                className={`${styles.chevron} ${servicesOpen ? styles.chevronOpen : ""}`}
-              />
-            </button>
-
-            <ul className={`${styles.dropdown} ${servicesOpen ? styles.dropdownOpen : ""}`}>
-              {SERVICE_LINKS.map((s) => (
-                <li key={s.label}>
+          {ITEMS.map((item) => {
+            if (!item.items) {
+              return (
+                <li key={item.label}>
                   <Link
-                    href={s.href}
-                    className={`${styles.dropdownLink} ${isActive(s.href) ? styles.dropdownActive : ""}`}
-                    aria-current={isActive(s.href) ? "page" : undefined}
+                    href={item.href}
+                    className={`${styles.link} ${isActive(item.href) ? styles.active : ""}`}
+                    aria-current={isActive(item.href) ? "page" : undefined}
                     onClick={closeAll}
                   >
-                    {s.label}
+                    {item.label}
                   </Link>
                 </li>
-              ))}
-            </ul>
-          </li>
+              );
+            }
+            const isOpen = menu === item.label;
+            const inSection = pathname.startsWith(item.base);
+            return (
+              <li key={item.label} className={styles.hasDropdown} data-dropdown>
+                <button
+                  type="button"
+                  className={`${styles.link} ${styles.dropdownToggle} ${inSection ? styles.active : ""}`}
+                  aria-expanded={isOpen}
+                  aria-haspopup="true"
+                  onClick={() => setMenu(isOpen ? null : item.label)}
+                >
+                  {item.label}
+                  <img
+                    src="/assets/images/ag-icon-chevron.svg"
+                    alt=""
+                    width={20}
+                    height={20}
+                    aria-hidden="true"
+                    className={`${styles.chevron} ${isOpen ? styles.chevronOpen : ""}`}
+                  />
+                </button>
+
+                <ul className={`${styles.dropdown} ${isOpen ? styles.dropdownOpen : ""}`}>
+                  {item.items.map((s) => (
+                    <li key={s.label}>
+                      <Link
+                        href={s.href}
+                        className={`${styles.dropdownLink} ${isActive(s.href) ? styles.dropdownActive : ""}`}
+                        aria-current={isActive(s.href) ? "page" : undefined}
+                        onClick={closeAll}
+                      >
+                        {s.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            );
+          })}
         </ul>
 
         <a

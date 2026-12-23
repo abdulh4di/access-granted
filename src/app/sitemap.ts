@@ -10,7 +10,6 @@ const PATHS = [
   "/gallery",
   "/reviews",
   "/terms",
-  "/courses",
   ...COURSES.map(coursePath),
   "/services/auto-locksmith",
   "/services/auto-locksmith/lost-car-keys",

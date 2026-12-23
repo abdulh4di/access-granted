@@ -13,18 +13,18 @@ import ContactSection from "@/components/ContactSection";
 import Footer from "@/components/Footer";
 
 export const metadata: Metadata = {
-  title: "Home Locksmith Newcastle upon Tyne | Access Granted",
+  title: "Locksmith Newcastle upon Tyne | 24/7 Home Locksmith",
   description:
-    "Mobile home locksmith in Newcastle upon Tyne & the North East: emergency lockouts, lock repairs, replacements and key cutting. Free call-out, call 07777 474195.",
+    "24/7 mobile locksmith in Newcastle upon Tyne, Gateshead & the North East: emergency home lockouts, lock repairs, replacements and key cutting. Free call-out.",
   alternates: { canonical: "/services/residential-locksmith" },
   openGraph: {
     type: "website",
     url: "/services/residential-locksmith",
     siteName: "Access Granted Northeast",
     images: [OG_IMAGE],
-    title: "Home Locksmith Newcastle upon Tyne",
+    title: "Locksmith Newcastle upon Tyne: 24/7 Home Locksmith",
     description:
-      "Mobile home locksmith in Newcastle upon Tyne & the North East: emergency lockouts, lock repairs, replacements and key cutting. Free call-out, call 07777 474195.",
+      "24/7 mobile locksmith in Newcastle upon Tyne, Gateshead & the North East: emergency home lockouts, lock repairs, replacements and key cutting. Free call-out.",
   },
 };
 

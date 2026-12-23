@@ -12,9 +12,9 @@ import ContactSection from "@/components/ContactSection";
 import Footer from "@/components/Footer";
 
 export const metadata: Metadata = {
-  title: "House Key Cutting Newcastle upon Tyne | Access Granted",
+  title: "Key Cutting Newcastle upon Tyne | Mobile House Keys",
   description:
-    "Mobile house key cutting across Newcastle upon Tyne & the North East: accurate spare and replacement keys cut on-site for family and tenants. Free call-out.",
+    "Mobile key cutting in Newcastle upon Tyne & Gateshead: spare and replacement house keys cut on-site at your home and tested in your lock. Free call-out.",
   alternates: {
     canonical: "/services/residential-locksmith/household-key-cutting",
   },
@@ -23,9 +23,9 @@ export const metadata: Metadata = {
     url: "/services/residential-locksmith/household-key-cutting",
     siteName: "Access Granted Northeast",
     images: [OG_IMAGE],
-    title: "House Key Cutting Newcastle upon Tyne",
+    title: "Key Cutting Newcastle upon Tyne: Mobile House Keys",
     description:
-      "Mobile house key cutting across Newcastle upon Tyne & the North East: accurate spare and replacement keys cut on-site for family and tenants. Free call-out.",
+      "Mobile key cutting in Newcastle upon Tyne & Gateshead: spare and replacement house keys cut on-site at your home and tested in your lock. Free call-out.",
   },
 };
 
@@ -121,8 +121,9 @@ export default function HouseholdKeyCuttingPage() {
           imageAlt="Locksmith cutting a household key"
           description={
             <>
-              Need spare house keys? We cut accurate spare and replacement keys
-              on-site for family, tenants or lodgers — tested in your lock so they
+              Need spare house keys in Newcastle upon Tyne or Gateshead? We cut
+              accurate spare and replacement keys on-site for family, tenants or
+              lodgers — tested in your lock so they
               work first time, with no trip to the shops.
             </>
           }

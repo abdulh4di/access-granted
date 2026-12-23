@@ -9,18 +9,18 @@ import ContactMap from "@/components/ContactMap";
 import Footer from "@/components/Footer";
 
 export const metadata: Metadata = {
-  title: "Contact a 24/7 Locksmith in Newcastle | Access Granted",
+  title: "Call a 24/7 Locksmith in Newcastle | Free Call-Out",
   description:
-    "Locked out or need a quote? Call or message Access Granted 24/7. Free call-out for emergency car and home locksmith jobs across Newcastle & the North East.",
+    "Locked out or lost your keys? Call 07777 474195 day or night. Free call-out for car and home locksmith jobs across Newcastle, Gateshead & the North East.",
   alternates: { canonical: "/contact" },
   openGraph: {
     type: "website",
     url: "/contact",
     siteName: "Access Granted Northeast",
     images: [OG_IMAGE],
-    title: "Contact a 24/7 Locksmith in Newcastle",
+    title: "Call a 24/7 Locksmith in Newcastle: Free Call-Out",
     description:
-      "Locked out or need a quote? Call or message Access Granted 24/7. Free call-out for emergency car and home locksmith jobs across Newcastle & the North East.",
+      "Locked out or lost your keys? Call 07777 474195 day or night. Free call-out for car and home locksmith jobs across Newcastle, Gateshead & the North East.",
   },
 };
 
